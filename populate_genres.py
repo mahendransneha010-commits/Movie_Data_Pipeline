@@ -15,11 +15,17 @@ try:
     for _, row in movies.iterrows():
 
         movie_id = int(row["movieId"])
-        genres = str(row["genres"]).split("|")
+        if pd.isna(row["genres"]):
+            continue
+
+        genres = row["genres"].split("|")
+    
 
         for genre in genres:
 
             # Ignore empty or invalid genres
+            genre = genre.strip()
+
             if not genre or genre == "(no genres listed)":
                 continue
 

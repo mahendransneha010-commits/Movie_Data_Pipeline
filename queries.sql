@@ -17,9 +17,10 @@ GROUP BY m.movieId, m.title
 ORDER BY total_ratings DESC
 LIMIT 10;
 
--- 4. Find the top 10 highest-rated movies
--- Consider only movies with at least 50 ratings
+-- 4. Movie with the highest average rating
+
 SELECT
+    m.movieId,
     m.title,
     ROUND(AVG(r.rating), 2) AS average_rating,
     COUNT(r.rating) AS total_ratings
@@ -29,7 +30,7 @@ JOIN ratings r
 GROUP BY m.movieId, m.title
 HAVING COUNT(r.rating) >= 50
 ORDER BY average_rating DESC
-LIMIT 10;
+LIMIT 1;
 
 -- 5. Find rating distribution
 SELECT
@@ -79,7 +80,8 @@ GROUP BY g.genre_name
 ORDER BY total_movies DESC;
 
 
--- Query 10: Average rating by genre
+-- 10. Top 5 genres with highest average rating
+
 SELECT
     g.genre_name,
     ROUND(AVG(r.rating), 2) AS average_rating,
@@ -89,5 +91,23 @@ JOIN movie_genres mg
     ON g.genre_id = mg.genre_id
 JOIN ratings r
     ON mg.movieId = r.movieId
-GROUP BY g.genre_name
-ORDER BY average_rating DESC;
+GROUP BY g.genre_id, g.genre_name
+ORDER BY average_rating DESC
+LIMIT 5;
+
+
+-- 11. Director with the most movies among OMDb-enriched records
+-- Note: Results are limited to movies with available OMDb details.
+
+SELECT
+    o.director,
+    COUNT(*) AS total_movies
+FROM omdb_details o
+JOIN movies m
+    ON o.movieId = m.movieId
+WHERE o.director IS NOT NULL
+  AND o.director <> ''
+  AND o.director <> 'N/A'
+GROUP BY o.director
+ORDER BY total_movies DESC
+LIMIT 1;

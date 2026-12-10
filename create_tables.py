@@ -1,34 +1,42 @@
 
 import sqlite3
 
-# Connect to existing database
-conn = sqlite3.connect("movie_data.db")
+DATABASE = "movie_data.db"
+SCHEMA_FILE = "schema.sql"
 
-# Enable foreign key enforcement
-conn.execute("PRAGMA foreign_keys = ON")
+conn = None
 
-# Read schema.sql
-with open("schema.sql", "r") as file:
-    schema = file.read()
+try:
+    conn = sqlite3.connect(DATABASE)
 
-# Execute SQL commands
-conn.executescript(schema)
+    # Enable foreign key enforcement
+    conn.execute("PRAGMA foreign_keys = ON")
 
-print("Database tables created successfully!")
+    # Read and execute schema
+    with open(SCHEMA_FILE, "r", encoding="utf-8") as file:
+        schema = file.read()
 
-# Display all tables
-cursor = conn.cursor()
+    conn.executescript(schema)
 
-cursor.execute("""
-    SELECT name
-    FROM sqlite_master
-    WHERE type = 'table'
-    ORDER BY name
-""")
+    print("Database schema created successfully!")
 
-print("\nExisting database tables:")
+    # Display all tables
+    tables = conn.execute("""
+        SELECT name
+        FROM sqlite_master
+        WHERE type = 'table'
+          AND name NOT LIKE 'sqlite_%'
+        ORDER BY name
+    """).fetchall()
 
-for table in cursor.fetchall():
-    print(table[0])
+    print("\nDatabase tables:")
 
-conn.close()
+    for table in tables:
+        print(table[0])
+
+except (sqlite3.Error, OSError) as error:
+    print("Database setup failed:", error)
+
+finally:
+    if conn:
+        conn.close()
