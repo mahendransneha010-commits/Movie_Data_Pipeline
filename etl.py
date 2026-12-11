@@ -13,7 +13,7 @@ API_KEY = os.getenv("OMDB_API_KEY")
 OMDB_URL = "https://www.omdbapi.com/"
 
 # Test batch: process only 10 new movies initially
-MAX_OMDB_REQUESTS = 50
+MAX_OMDB_REQUESTS = 500
 
 print("Starting ETL Pipeline...")
 
